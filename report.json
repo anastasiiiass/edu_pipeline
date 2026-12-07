@@ -1,0 +1,12 @@
+{
+  "by_status": {
+    "new": 2
+  },
+  "top_courses": [
+    {
+      "course": "PY-100",
+      "count": 2
+    }
+  ],
+  "avg_duration_hours": 10.0
+}

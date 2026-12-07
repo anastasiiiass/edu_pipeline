@@ -1,44 +1,32 @@
-# Схема базы данных `edu.db`
+# Документация схемы базы данных `edu.db` (Этап 4)
 
-База данных построена на SQLite. Связи между таблицами обеспечивают целостность данных при загрузке.
+## 1. Обзор и нормализация
+База данных спроектирована в третьей нормальной форме (3НФ) на базе СУБД SQLite (DB-API 2.0).
+Для обеспечения ссылочной целостности при каждом подключении выполняется `PRAGMA foreign_keys = ON;`.
 
-## Таблица `students` (Справочник студентов)
-| Поле | Тип | Ограничения | Описание |
-| :--- | :--- | :--- | :--- |
-| `email` | TEXT | PRIMARY KEY | Уникальный e-mail студента |
-| `full_name` | TEXT | NOT NULL | ФИО студента |
-| `phone` | TEXT | | Телефон |
-| `reg_date` | TEXT | | Дата регистрации |
+## 2. Таблицы и связи
 
-## Таблица `courses` (Справочник курсов)
-| Поле | Тип | Ограничения | Описание |
-| :--- | :--- | :--- | :--- |
-| `code` | TEXT | PRIMARY KEY | Код курса (например, PY-101) |
-| `title` | TEXT | NOT NULL | Название курса |
-| `price` | REAL | | Стоимость |
-| `default_format` | TEXT | | Формат по умолчанию |
+### `students` (Справочник студентов)
+- `email` (`TEXT PRIMARY KEY`) — уникальный идентификатор студента в нижнем регистре, проверяется `CHECK (instr(email, '@') > 1)`.
+- `full_name` (`TEXT NOT NULL`) — ФИО студента.
+- `phone` (`TEXT`) — контактный телефон.
+- `registered_at` (`TEXT NOT NULL`) — дата регистрации.
 
-## Таблица `enrollments` (Заявки на обучение)
-| Поле | Тип | Ограничения | Описание |
-| :--- | :--- | :--- | :--- |
-| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT | Уникальный ID заявки |
-| `student_email` | TEXT | FOREIGN KEY | Ссылка на `students.email` |
-| `course_code` | TEXT | FOREIGN KEY | Ссылка на `courses.code` |
-| `status` | TEXT | NOT NULL | Статус заявки |
-| `duration_hours` | REAL | CHECK >= 0 | Длительность в часах |
+### `courses` (Справочник курсов)
+- `course_code` (`TEXT PRIMARY KEY`) — уникальный код курса в верхнем регистре (например, `PY-101`).
+- `title` (`TEXT NOT NULL`) — наименование курса.
+- `price` (`REAL NOT NULL`) — стоимость обучения (`CHECK (price >= 0)`).
+- `default_format` (`TEXT NOT NULL`) — формат по умолчанию (`online`, `offline`, `hybrid`).
 
-**Внешние ключи:**
-* `enrollments.student_email` -> `students.email`
-* `enrollments.course_code` -> `courses.code`
+### `enrollments` (Заявки на обучение)
+- `enrollment_id` (`TEXT PRIMARY KEY`) — уникальный идентификатор заявки, обеспечивающий идемпотентность повторной загрузки.
+- `student_email` (`TEXT NOT NULL`) — внешний ключ на `students(email)` (`ON DELETE RESTRICT`).
+- `course_code` (`TEXT NOT NULL`) — внешний ключ на `courses(course_code)` (`ON DELETE RESTRICT`).
+- `status` (`TEXT NOT NULL`) — статус заявки (`new`, `pending`, `confirmed`, `paid`, `cancelled`).
+- `created_at` (`TEXT NOT NULL`) — дата создания заявки в формате `YYYY-MM-DD`.
+- `duration_hours` (`INTEGER NOT NULL`) — длительность обучения в часах (`CHECK (duration_hours > 0)`).
+- `format` (`TEXT NOT NULL`) — итоговый формат обучения (`online`, `offline`, `hybrid`).
 
-- students (PK student_email) — справочник студентов.
-- courses (PK course_code) — справочник курсов.
-- enrollments (PK enrollment_id) — заявки; FK на students и courses.
-
-Связи: enrollments.student_email → students.student_email;
-enrollments.course_code → courses.course_code. Включён PRAGMA foreign_keys=ON.
-
-Индексы: idx_enrollments_status, idx_enrollments_course — под частые фильтры/агрегаты.
-
-Транзакции: пакетная загрузка в одном `BEGIN ... COMMIT`; при ошибке — `ROLLBACK`,
-доказано программной проверкой (`batch_load.prove_rollback`, `prove_in_memory`).
+## 3. Индексы и безопасность
+- Созданы индексы `idx_enrollments_student`, `idx_enrollments_course`, `idx_enrollments_status` для ускорения аналитических выборок и `JOIN`.
+- Все запросы в `queries.py` используют параметризованные плейсхолдеры (`?` и `:named`), что исключает SQL-инъекции.

@@ -1,3 +1,0 @@
-source,lines,replacement_chars,empty_or_bad,sample
-names_cp1251.txt (cp1251),5,0,0,Иванов Иван Иванович
-names_utf8.txt (utf-8-sig),5,0,0,Иванов Иван Иванович

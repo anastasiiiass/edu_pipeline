@@ -1,0 +1,39 @@
+test_course_ok_bad (test_validators.TestValidators.test_course_ok_bad) ... FAIL
+test_date (test_validators.TestValidators.test_date) ... ok
+test_duration (test_validators.TestValidators.test_duration) ... ok
+test_email_bad (test_validators.TestValidators.test_email_bad) ... ok
+test_email_ok (test_validators.TestValidators.test_email_ok) ... ok
+test_enrollment_id_bad (test_validators.TestValidators.test_enrollment_id_bad) ... ok
+test_enrollment_id_ok (test_validators.TestValidators.test_enrollment_id_ok) ... ok
+test_format (test_validators.TestValidators.test_format) ... ok
+test_quoted_backreference (test_validators.TestValidators.test_quoted_backreference) ... ok
+test_row_bad_reasons (test_validators.TestValidators.test_row_bad_reasons) ... ok
+test_row_ok (test_validators.TestValidators.test_row_ok) ... ok
+test_status (test_validators.TestValidators.test_status) ... ok
+test_history_grows (test_enrollment.TestEnrollment.test_history_grows) ... ok
+test_history_is_copy (test_enrollment.TestEnrollment.test_history_is_copy) ... ok
+test_initial_status (test_enrollment.TestEnrollment.test_initial_status) ... ok
+test_invalid_transition_raises (test_enrollment.TestEnrollment.test_invalid_transition_raises) ... ok
+test_to_dict (test_enrollment.TestEnrollment.test_to_dict) ... ok
+test_unknown_status (test_enrollment.TestEnrollment.test_unknown_status) ... ok
+test_valid_transition (test_enrollment.TestEnrollment.test_valid_transition) ... ok
+test_average_empty (test_report.TestFixedReport.test_average_empty) ... ok
+test_average_none_safe (test_report.TestFixedReport.test_average_none_safe) ... ok
+test_find_by_status_no_mutation (test_report.TestFixedReport.test_find_by_status_no_mutation) ... ok
+test_load_enrollments (test_report.TestFixedReport.test_load_enrollments) ... ok
+test_report_line_type_safe (test_report.TestFixedReport.test_report_line_type_safe) ... ok
+test_top_courses_desc (test_report.TestFixedReport.test_top_courses_desc) ... ok
+
+======================================================================
+FAIL: test_course_ok_bad (test_validators.TestValidators.test_course_ok_bad)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\АНАСТАСИЯ\OneDrive\Desktop\data\test_validators.py", line 27, in test_course_ok_bad
+    self.assertIsNotNone(v.validate_course("XX-999"))  # формат ок, но...
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.005s
+
+FAILED (failures=1)

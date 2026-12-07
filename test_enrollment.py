@@ -1,42 +1,57 @@
-"""Тесты класса Enrollment (>=6 тестов)."""
+"""
+Модульные тесты для доменного класса Enrollment (Этап 7).
+"""
 
 import unittest
 
-from enrollment import Enrollment
+from enrollment import Enrollment, InvalidStatusTransitionError
 
 
-class TestEnrollment(unittest.TestCase):
-    def setUp(self):
-        self.e = Enrollment("EDU-202610-0005", "kozlov@example.com", "WD-300",
-                            "on_review", 60)
+class TestEnrollmentClass(unittest.TestCase):
+    """Тестирование инкапсуляции, переходов статусов и истории."""
 
-    def test_initial_status(self):
-        self.assertEqual(self.e.status, "on_review")
+    def setUp(self) -> None:
+        self.enrollment = Enrollment(
+            enrollment_id="ENR-2001",
+            student_email="anna@example.com",
+            course_code="SQL-201",
+            duration_hours=24,
+            course_format="online",
+        )
 
-    def test_valid_transition(self):
-        self.e.status = "enrolled"
-        self.assertEqual(self.e.status, "enrolled")
+    def test_initial_state_and_history(self) -> None:
+        self.assertEqual(self.enrollment.status, "new")
+        hist = self.enrollment.history()
+        self.assertEqual(len(hist), 1)
+        self.assertEqual(hist[0]["action"], "created")
 
-    def test_invalid_transition_raises(self):
-        with self.assertRaises(ValueError):
-            self.e.status = "new"
+    def test_valid_lifecycle_transitions(self) -> None:
+        self.enrollment.status = "pending"
+        self.enrollment.status = "confirmed"
+        self.enrollment.status = "paid"
+        self.assertEqual(self.enrollment.status, "paid")
+        self.assertEqual(len(self.enrollment.history()), 4)
 
-    def test_history_is_copy(self):
-        hist = self.e.history()
-        hist.append(("x", "y", None))
-        self.assertEqual(len(self.e.history()), 1)
+    def test_invalid_transition_raises_error(self) -> None:
+        with self.assertRaises(InvalidStatusTransitionError):
+            self.enrollment.status = "paid"  # Нельзя из new сразу в paid
 
-    def test_history_grows(self):
-        self.e.status = "enrolled"
-        self.assertEqual(len(self.e.history()), 2)
+    def test_terminal_cancelled_blocks_changes(self) -> None:
+        self.enrollment.status = "cancelled"
+        with self.assertRaises(InvalidStatusTransitionError):
+            self.enrollment.status = "new"
+        with self.assertRaises(InvalidStatusTransitionError):
+            self.enrollment.course_format = "offline"
 
-    def test_unknown_status(self):
-        with self.assertRaises(ValueError):
-            Enrollment("E", "a@b.c", "PY-100", "??", 10)
+    def test_history_returns_defensive_copy(self) -> None:
+        copy1 = self.enrollment.history()
+        copy1.append({"action": "hacked"})
+        copy1[0]["actor"] = "intruder"
 
-    def test_to_dict(self):
-        self.assertEqual(self.e.to_dict()["status"], "on_review")
+        fresh = self.enrollment.history()
+        self.assertEqual(len(fresh), 1)
+        self.assertEqual(fresh[0]["actor"], "system")
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=2)

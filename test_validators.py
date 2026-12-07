@@ -1,67 +1,100 @@
-"""Тесты валидаторов (>=12 тестов)."""
+"""
+Модульные тесты для validators.py и normalize_audit.py (Этап 7).
+"""
 
 import unittest
 
-import validators as v
+from normalize_audit import normalize_log_line
+from validators import (
+    validate_course_code,
+    validate_date,
+    validate_duration,
+    validate_email,
+    validate_enrollment_id,
+    validate_enrollment_record,
+    validate_format,
+    validate_status,
+)
 
 
-class TestValidators(unittest.TestCase):
-    def test_enrollment_id_ok(self):
-        self.assertIsNone(v.validate_enrollment_id("EDU-202609-0001"))
+class TestValidatorsAndNormalize(unittest.TestCase):
+    """Набор модульных тестов валидации и нормализации."""
 
-    def test_enrollment_id_bad(self):
-        self.assertIsNotNone(v.validate_enrollment_id("EDU-202609-004"))
-        self.assertIsNotNone(v.validate_enrollment_id("edu-202610-0015"))
-        self.assertIsNotNone(v.validate_enrollment_id("EDU-2026AA-0016"))
+    def test_01_valid_enrollment_id(self) -> None:
+        ok, msg = validate_enrollment_id("ENR-0042")
+        self.assertTrue(ok)
+        self.assertEqual(msg, "OK")
 
-    def test_email_ok(self):
-        self.assertIsNone(v.validate_email("ivanov@example.com"))
+    def test_02_invalid_enrollment_id_lowercase(self) -> None:
+        ok, msg = validate_enrollment_id("enr-0042")
+        self.assertFalse(ok)
+        self.assertIn("Некорректный формат ID", msg)
 
-    def test_email_bad(self):
-        self.assertIsNotNone(v.validate_email("smirnova@example"))
-        self.assertIsNotNone(v.validate_email("pavlova@example,com"))
-        self.assertIsNotNone(v.validate_email(""))
+    def test_03_empty_enrollment_id(self) -> None:
+        ok, msg = validate_enrollment_id("   ")
+        self.assertFalse(ok)
+        self.assertIn("Пустой", msg)
 
-    def test_course_ok_bad(self):
-        self.assertIsNone(v.validate_course("PY-100"))
-        self.assertIsNotNone(v.validate_course("XX-999"))  # формат ок, но...
-        # XX-999 формат валиден; проверяем именно формат:
-        self.assertIsNone(v.validate_course("XX-999"))
+    def test_04_valid_email(self) -> None:
+        ok, _ = validate_email("Student.Name+1@Nord-Class.ru")
+        self.assertTrue(ok)
 
-    def test_status(self):
-        self.assertIsNone(v.validate_status("enrolled"))
-        self.assertIsNotNone(v.validate_status("unknown"))
+    def test_05_invalid_email_double_dot(self) -> None:
+        ok, msg = validate_email("user@domain..ru")
+        self.assertFalse(ok)
+        self.assertIn("Двойная точка", msg)
 
-    def test_format(self):
-        self.assertIsNone(v.validate_format("online"))
-        self.assertIsNotNone(v.validate_format("hybrid"))
+    def test_06_valid_course_code(self) -> None:
+        ok, _ = validate_course_code("PY-101")
+        self.assertTrue(ok)
 
-    def test_date(self):
-        self.assertIsNone(v.validate_date("2026-09-14"))
-        self.assertIsNotNone(v.validate_date("2026-13-01"))
-        self.assertIsNotNone(v.validate_date("14.09.2026"))
+    def test_07_invalid_course_code(self) -> None:
+        ok, _ = validate_course_code("PYTHON_BASIC")
+        self.assertFalse(ok)
 
-    def test_duration(self):
-        self.assertIsNone(v.validate_duration("36"))
-        self.assertIsNotNone(v.validate_duration("-5"))
-        self.assertIsNotNone(v.validate_duration("abc"))
+    def test_08_valid_date_consistent_separators(self) -> None:
+        self.assertTrue(validate_date("2025-05-12")[0])
+        self.assertTrue(validate_date("2025/05/12")[0])
 
-    def test_row_ok(self):
-        row = {"enrollment_id": "EDU-202609-0001", "student_email": "ivanov@example.com",
-               "course_code": "PY-100", "status": "enrolled",
-               "created_date": "2026-09-14", "duration_hours": "36", "format": "online"}
-        self.assertEqual(v.validate_enrollment_row(row), [])
+    def test_09_invalid_date_mixed_separators_backref(self) -> None:
+        # Проверка работы обратной ссылки (?P=sep)
+        ok, msg = validate_date("2025-05/12")
+        self.assertFalse(ok)
+        self.assertIn("разделители", msg)
 
-    def test_row_bad_reasons(self):
-        row = {"enrollment_id": "X", "student_email": "", "course_code": "1",
-               "status": "?", "created_date": "?", "duration_hours": "0", "format": "?"}
-        self.assertGreaterEqual(len(v.validate_enrollment_row(row)), 7)
+    def test_10_invalid_duration_zero_and_negative(self) -> None:
+        self.assertFalse(validate_duration("0")[0])
+        self.assertFalse(validate_duration("-15")[0])
+        self.assertFalse(validate_duration("abc")[0])
 
-    def test_quoted_backreference(self):
-        self.assertIsNotNone(v.QUOTED_RE.fullmatch("'x'"))
-        self.assertIsNotNone(v.QUOTED_RE.fullmatch('"x"'))
-        self.assertIsNone(v.QUOTED_RE.fullmatch("'x\""))
+    def test_11_valid_duration(self) -> None:
+        self.assertTrue(validate_duration("40")[0])
+
+    def test_12_status_and_format_validation(self) -> None:
+        self.assertTrue(validate_status("CONFIRMED")[0])
+        self.assertFalse(validate_status("unknown_state")[0])
+        self.assertTrue(validate_format("")[0])
+        self.assertFalse(validate_format("telepathy")[0])
+
+    def test_13_full_record_validation(self) -> None:
+        valid_row = {
+            "id": "ENR-0100",
+            "email": "ivan@example.com",
+            "course": "PY-101",
+            "status": "new",
+            "date": "2025-05-01",
+            "hours": "36",
+            "format": "online",
+        }
+        ok, errors = validate_enrollment_record(valid_row)
+        self.assertTrue(ok)
+        self.assertEqual(errors, [])
+
+    def test_14_normalize_audit_line_quotes_and_commas(self) -> None:
+        raw = "2025/05/01   12:00 ,,  op_1 ,, «ENR-0001» , 'new' "
+        expected = '2025-05-01 12:00,op_1,"ENR-0001","new"'
+        self.assertEqual(normalize_log_line(raw), expected)
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=2)

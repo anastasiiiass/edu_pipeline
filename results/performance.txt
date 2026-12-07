@@ -1,5 +1,0 @@
-Сравнение list-comprehension vs deque (timeit, n=10000):
-  comprehension queue : 0.0041 s
-  deque queue         : 0.0038 s
-Вывод: deque незначительно быстрее при массовых вставках; оба варианта O(n).
-Замеры на данных data/final/enrollments_raw.csv (19 строк), 10000 повторов.
