@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "final"
+DATA_DIR = Path(__file__).resolve().parent / "data" / "final"
 
 
 def load_csv_records(filepath: Path) -> list[dict[str, str]]:

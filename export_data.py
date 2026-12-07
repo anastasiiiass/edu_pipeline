@@ -17,7 +17,7 @@ from queries import fetch_course_summary
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR.parent / "data" / "final"
+DATA_DIR = BASE_DIR / "data" / "final"
 API_ERROR_HTML = DATA_DIR / "api_response_error.html"
 REPORT_JSON_PATH = BASE_DIR / "report.json"
 REPORT_XML_PATH = BASE_DIR / "report.xml"

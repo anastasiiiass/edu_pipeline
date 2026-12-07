@@ -20,7 +20,7 @@ from validators import validate_enrollment_record
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR.parent / "data" / "final"
+DATA_DIR = BASE_DIR / "data" / "final"
 RAW_CSV_PATH = DATA_DIR / "enrollments_raw.csv"
 REJECTED_CSV_PATH = BASE_DIR / "rejected_enrollments.csv"
 ETL_REPORT_PATH = BASE_DIR / "etl_report.txt"

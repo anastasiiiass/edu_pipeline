@@ -13,7 +13,7 @@ import re
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_FILE = BASE_DIR.parent / "data" / "final" / "audit_messy.log"
+DATA_FILE = BASE_DIR / "data" / "final" / "audit_messy.log"
 BEFORE_AFTER_CSV = BASE_DIR / "before_after.csv"
 EXPECTED_ACTUAL_MD = BASE_DIR / "expected_actual_audit.md"
 

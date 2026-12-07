@@ -15,7 +15,7 @@ from fixed_report import build_summary_report
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR.parent / "data" / "final"
+DATA_DIR = BASE_DIR / "data" / "final"
 CP1251_FILE = DATA_DIR / "names_cp1251.txt"
 UTF8_FILE = DATA_DIR / "names_utf8.txt"
 

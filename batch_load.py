@@ -17,7 +17,7 @@ from queries import INSERT_ENROLLMENT_STRICT_SQL, upsert_courses, upsert_student
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR.parent / "data" / "final"
+DATA_DIR = BASE_DIR / "data" / "final"
 PROTOCOL_PATH = BASE_DIR / "transaction_protocol.txt"
 
 
